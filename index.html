@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Анімаційний застосунок</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f8f5ec;
+        }
+
+        .page-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: #ffffff;
+        }
+
+        /* ШАПКА */
+        .header {
+            background-color: #f0c674;
+            padding: 20px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-title {
+            color: #333;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .header-icon {
+            background-color: #eac784;
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: 2px solid #9c4221;
+            color: #7a4b1c;
+            font-size: 24px;
+        }
+
+        /* ОСНОВНИЙ LAYOUT */
+        .main-layout {
+            display: flex;
+            min-height: 500px;
+        }
+
+        /* ЛІВА КОЛОНКА */
+        .left-column {
+            width: 240px;
+            background-color: #f5d9a8;
+            padding: 10px;
+        }
+
+        .section-title {
+            color: #9c4221;
+            margin: 0 0 15px 0;
+            font-size: 16px;
+        }
+
+        .facts-list {
+            padding-left: 20px;
+            margin: 0;
+            font-size: 13px;
+            line-height: 1.6;
+            list-style-type: disc;
+        }
+
+        .facts-list li {
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        /* ЦЕНТРАЛЬНА КОЛОНКА */
+        .center-column {
+            flex: 1;
+            background-color: #fffef8;
+            padding: 20px;
+            position: relative;
+        }
+
+        .normal-content img {
+            width: 100%;
+            max-width: 100%;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .normal-content p {
+            margin: 0 0 15px 0;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        /* ПРАВА КОЛОНКА */
+        .right-column {
+            width: 240px;
+            background-color: #f7e1b0;
+            padding: 10px;
+        }
+
+        .news-text {
+            margin: 0 0 15px 0;
+            line-height: 1.6;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .news-image {
+            width: 100%;
+            max-width: 220px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        /* ФУТЕР */
+        .footer-section {
+            background-color: #eac784;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .play-button {
+            background-color: #9c4221;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+
+        .play-button:hover {
+            background-color: #7a4b1c;
+        }
+
+        /* НИЖНІЙ ФУТЕР */
+        .bottom-footer {
+            background-color: #eac784;
+            padding: 15px 20px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        /* РОБОЧА ОБЛАСТЬ */
+        #workArea {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #2a2a2a;
+            z-index: 100;
+            display: none;
+        }
+
+        #controlsArea {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 50px;
+            background-color: #444;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 15px;
+            box-sizing: border-box;
+        }
+
+        #messageArea {
+            color: #ffd700;
+            font-size: 13px;
+            font-family: 'Courier New', monospace;
+            flex: 1;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        .control-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .control-btn {
+            padding: 6px 12px;
+            font-size: 14px;
+            cursor: pointer;
+            border: none;
+            border-radius: 4px;
+            font-weight: bold;
+            transition: opacity 0.3s;
+        }
+
+        .control-btn:hover {
+            opacity: 0.8;
+        }
+
+        #startButton {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        #startButton:disabled {
+            background-color: #666;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        #reloadButton {
+            background-color: #2196F3;
+            color: white;
+            display: none;
+        }
+
+        #closeButton {
+            background-color: #f44336;
+            color: white;
+        }
+
+        #animArea {
+            position: absolute;
+            bottom: 0;
+            left: 5px;
+            width: calc(100% - 10px);
+            height: calc(100% - 50px - 10px);
+            background-color: #1a1a1a;
+            border: 5px solid #FFD700;
+            box-sizing: border-box;
+            overflow: hidden;
+            background-image: 
+                repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(139, 69, 19, 0.1) 10px, rgba(139, 69, 19, 0.1) 20px),
+                repeating-linear-gradient(-45deg, transparent, transparent 10px, rgba(160, 82, 45, 0.1) 10px, rgba(160, 82, 45, 0.1) 20px);
+            background-size: 32px 32px;
+        }
+
+        .square {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+            box-shadow: 0 0 5px rgba(0,0,0,0.5);
+        }
+
+        .square.red {
+            background-color: #dc143c;
+        }
+
+        .square.green {
+            background-color: #32cd32;
+        }
+
+        /* ТАБЛИЦЯ РЕЗУЛЬТАТІВ */
+        #resultsContainer {
+            margin-top: 10px;
+        }
+
+        #resultsContainer h3 {
+            color: #9c4221;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 10px;
+            background-color: white;
+        }
+
+        .results-table th {
+            background-color: #f0c674;
+            color: #333;
+            padding: 6px;
+            border: 1px solid #ddd;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .results-table td {
+            border: 1px solid #ddd;
+            padding: 4px;
+            text-align: left;
+            vertical-align: top;
+            word-break: break-word;
+        }
+
+        .results-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        /* АДАПТИВНИЙ ДИЗАЙН */
+        @media (max-width: 768px) {
+            .main-layout {
+                flex-direction: column;
+            }
+
+            .left-column,
+            .center-column,
+            .right-column {
+                width: 100%;
+            }
+
+            .header {
+                flex-direction: column;
+                text-align: center;
+                gap: 10px;
+            }
+
+            .bottom-footer {
+                flex-direction: column;
+                text-align: center;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-container">
+        <!-- ШАПКА -->
+        <div class="header">
+            <div class="header-title">🎯 Анімаційна демонстрація</div>
+            <div class="header-icon">⚡</div>
+        </div>
+
+        <!-- ОСНОВНИЙ КОНТЕНТ -->
+        <div class="main-layout">
+            <!-- ЛІВА КОЛОНКА -->
+            <div class="left-column">
+                <h3 class="section-title" id="factsArea">📌 Факти про систему</h3>
+                <ul class="facts-list">
+                    <li>Два артефакти рухаються по полю</li>
+                    <li>При зіткненні зі стіною змінюється напрямок</li>
+                    <li>Швидкість збільшується після кожного зіткнення</li>
+                    <li>Гра зупиняється при зіткненні артефактів</li>
+                    <li>Події зберігаються двома способами</li>
+                </ul>
+                <div id="resultsContainer"></div>
+            </div>
+
+            <!-- ЦЕНТРАЛЬНА КОЛОНКА -->
+            <div class="center-column">
+                <div id="normalContent" class="normal-content">
+                    <p><strong>Ласкаво просимо!</strong></p>
+                    <p>Це демонстраційний застосунок з анімацією руху двох артефактів (червоного та зеленого квадратів).</p>
+                    <p><strong>Як використовувати:</strong></p>
+                    <p>1. Натисніть кнопку "Play" внизу сторінки<br>
+                    2. Натисніть "Start" для початку руху<br>
+                    3. Спостерігайте за рухом артефактів<br>
+                    4. Натисніть "Close" для перегляду результатів</p>
+                    <p><strong>Особливості:</strong></p>
+                    <p>• Події зберігаються в localStorage (локально)<br>
+                    • Імітується відправка на сервер<br>
+                    • Після закриття відображаються результати</p>
+                </div>
+
+                <!-- РОБОЧА ОБЛАСТЬ -->
+                <div id="workArea">
+                    <div id="controlsArea">
+                        <div id="messageArea">Натисніть Start для початку анімації</div>
+                        <div class="control-buttons">
+                            <button id="startButton" class="control-btn">Start</button>
+                            <button id="reloadButton" class="control-btn">Reload</button>
+                            <button id="closeButton" class="control-btn">Close</button>
+                        </div>
+                    </div>
+                    <div id="animArea">
+                        <div class="square red"></div>
+                        <div class="square green"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ПРАВА КОЛОНКА -->
+            <div class="right-column">
+                <h3 class="section-title">📰 Інформація</h3>
+                <p class="news-text">Демонстрація роботи з localStorage та імітацією серверних запитів у браузері.</p>
+                <p class="news-text"><strong>Технології:</strong> HTML5, CSS3, JavaScript, localStorage API</p>
+            </div>
+        </div>
+
+        <!-- ФУТЕР -->
+        <div class="footer-section">
+            <button id="playButton" class="play-button">▶ Play</button>
+        </div>
+
+        <!-- НИЖНІЙ ФУТЕР -->
+        <div class="bottom-footer">
+            <div>© 2024 Анімаційна система</div>
+            <div>Версія 2.0</div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const SQUARE_SIZE = 10;
+            const STORAGE_PREFIX = 'anim_event_';
+            const IMMEDIATE_STORAGE = 'events_immediate';
+            const BATCH_STORAGE = 'events_batch';
+            
+            // DOM елементи
+            const playButton = document.getElementById('playButton');
+            const normalContent = document.getElementById('normalContent');
+            const workArea = document.getElementById('workArea');
+            const animArea = document.getElementById('animArea');
+            const messageArea = document.getElementById('messageArea');
+            const startButton = document.getElementById('startButton');
+            const reloadButton = document.getElementById('reloadButton');
+            const closeButton = document.getElementById('closeButton');
+            const resultsContainer = document.getElementById('resultsContainer');
+            const factsArea = document.getElementById('factsArea');
+
+            const squareElements = document.querySelectorAll('.square');
+            
+            // Стан гри
+            let animationFrameId;
+            let gameRunning = false;
+            let eventCounter = 0;
+            let eventsBatch = [];
+            let lastStepLogTime = 0;
+            
+            const directions = ['left', 'up', 'right', 'down'];
+            const squares = [
+                { id: 1, element: squareElements[0], x: 0, y: 0, step: 1, dirIndex: 0, color: 'червоний' },
+                { id: 2, element: squareElements[1], x: 0, y: 0, step: 1, dirIndex: 0, color: 'зелений' }
+            ];
+
+            // Ініціалізація localStorage
+            initializeStorage();
+
+            // Обробники подій
+            playButton.addEventListener('click', showWorkArea);
+            startButton.addEventListener('click', startGame);
+            reloadButton.addEventListener('click', reloadGame);
+            closeButton.addEventListener('click', closeWorkArea);
+
+            // ==================== ІНІЦІАЛІЗАЦІЯ ====================
+            
+            function initializeStorage() {
+                // Очищаємо старі події при завантаженні
+                localStorage.removeItem(IMMEDIATE_STORAGE);
+                localStorage.removeItem(BATCH_STORAGE);
+                
+                // Очищаємо події з попередніх сесій
+                Object.keys(localStorage).forEach(key => {
+                    if (key.startsWith(STORAGE_PREFIX)) {
+                        localStorage.removeItem(key);
+                    }
+                });
+            }
+
+            // ==================== ОСНОВНІ ФУНКЦІЇ ====================
+            
+            function showWorkArea() {
+                eventsBatch = [];
+                eventCounter = 0;
+                initializeStorage();
+                
+                logEvent('🎮 Натиснуто Play. Запуск анімації.');
+                
+                normalContent.style.display = 'none';
+                workArea.style.display = 'block';
+                
+                resetSquaresPosition();
+            }
+
+            function closeWorkArea() {
+                logEvent('🚪 Натиснуто Close. Завершення анімації.');
+                
+                stopAnimation('close');
+                
+                // Пакетне збереження всіх подій
+                if (eventsBatch.length > 0) {
+                    saveBatchToStorage(eventsBatch);
+                }
+                
+                // Відображення результатів
+                displayResults();
+                
+                workArea.style.display = 'none';
+                normalContent.style.display = 'block';
+            }
+
+            function startGame() {
+                logEvent('▶️ Натиснуто Start. Початок руху артефактів.');
+                startButton.disabled = true;
+                gameRunning = true;
+                animationFrameId = requestAnimationFrame(gameLoop);
+            }
+
+            function stopAnimation(reason = 'collision') {
+                if (!gameRunning) return;
+                gameRunning = false;
+                cancelAnimationFrame(animationFrameId);
+                
+                if (reason === 'collision') {
+                    logEvent('💥 ЗІТКНЕННЯ АРТЕФАКТІВ! Анімацію зупинено.');
+                    startButton.style.display = 'none';
+                    reloadButton.style.display = 'inline-block';
+                }
+            }
+
+            function reloadGame() {
+                logEvent('🔄 Натиснуто Reload. Нові позиції артефактів.');
+                
+                resetSquaresPosition();
+                
+                reloadButton.style.display = 'none';
+                startButton.style.display = 'inline-block';
+                startButton.disabled = false;
+            }
+
+            function resetSquaresPosition() {
+                const animRect = animArea.getBoundingClientRect();
+                
+                squares.forEach(sq => {
+                    sq.x = Math.random() * (animRect.width - SQUARE_SIZE - 10);
+                    sq.y = Math.random() * (animRect.height - SQUARE_SIZE - 10);
+                    sq.step = 1;
+                    sq.dirIndex = 0;
+                    sq.element.style.transform = `translate(${sq.x}px, ${sq.y}px)`;
+                });
+                
+                logEvent('📍 Артефакти розміщені на нових позиціях.');
+            }
+
+            // ==================== ЛОГІКА АНІМАЦІЇ ====================
+
+            function gameLoop() {
+                if (!gameRunning) return;
+
+                squares.forEach(sq => {
+                    moveSquare(sq);
+                    checkWallCollision(sq);
+                });
+
+                checkSquareCollision();
+
+                const now = performance.now();
+                if (now - lastStepLogTime >= 500) {
+                    logEvent('👣 Крок руху артефактів.', 'step');
+                    lastStepLogTime = now;
+                }
+
+                animationFrameId = requestAnimationFrame(gameLoop);
+            }
+
+            function moveSquare(sq) {
+                const direction = directions[sq.dirIndex];
+                
+                switch (direction) {
+                    case 'left': sq.x -= sq.step; break;
+                    case 'up': sq.y -= sq.step; break;
+                    case 'right': sq.x += sq.step; break;
+                    case 'down': sq.y += sq.step; break;
+                }
+                
+                sq.element.style.transform = `translate(${sq.x}px, ${sq.y}px)`;
+            }
+
+            function checkWallCollision(sq) {
+                const boundaries = {
+                    top: 0,
+                    left: 0,
+                    bottom: animArea.clientHeight - SQUARE_SIZE,
+                    right: animArea.clientWidth - SQUARE_SIZE
+                };
+
+                let hitWall = false;
+
+                if (sq.x <= boundaries.left) {
+                    sq.x = boundaries.left;
+                    hitWall = true;
+                } else if (sq.x >= boundaries.right) {
+                    sq.x = boundaries.right;
+                    hitWall = true;
+                }
+
+                if (sq.y <= boundaries.top) {
+                    sq.y = boundaries.top;
+                    hitWall = true;
+                } else if (sq.y >= boundaries.bottom) {
+                    sq.y = boundaries.bottom;
+                    hitWall = true;
+                }
+
+                if (hitWall) {
+                    logEvent(`🧱 ${sq.color.charAt(0).toUpperCase() + sq.color.slice(1)} артефакт торкнувся стіни.`);
+                    sq.dirIndex = (sq.dirIndex + 1) % 4;
+                    sq.step += 1;
+                }
+            }
+
+            function checkSquareCollision() {
+                const sq1 = squares[0];
+                const sq2 = squares[1];
+
+                if (sq1.x < sq2.x + SQUARE_SIZE &&
+                    sq1.x + SQUARE_SIZE > sq2.x &&
+                    sq1.y < sq2.y + SQUARE_SIZE &&
+                    sq1.y + SQUARE_SIZE > sq2.y) {
+                    stopAnimation('collision');
+                }
+            }
+
+            // ==================== ЗБЕРЕЖЕННЯ ПОДІЙ ====================
+
+            function logEvent(message, type = 'user') {
+                eventCounter++;
+                const timestamp = new Date().toISOString();
+                
+                const eventData = {
+                    id: eventCounter,
+                    time: timestamp,
+                    message: message,
+                    type: type
+                };
+
+                // Спосіб 1: Негайне збереження в localStorage
+                saveImmediateEvent(eventData);
+
+                // Спосіб 2: Накопичення для пакетного збереження
+                eventsBatch.push(eventData);
+
+                // Відображення повідомлення
+                messageArea.textContent = `[${eventCounter}] ${message}`;
+            }
+
+            function saveImmediateEvent(eventData) {
+                try {
+                    // Додаємо час збереження
+                    const savedEvent = {
+                        ...eventData,
+                        time_server: new Date().toISOString()
+                    };
+                    
+                    // Зберігаємо окрему подію
+                    localStorage.setItem(`${STORAGE_PREFIX}${eventData.id}`, JSON.stringify(savedEvent));
+                    
+                    // Оновлюємо масив негайних подій
+                    const immediateEvents = JSON.parse(localStorage.getItem(IMMEDIATE_STORAGE) || '[]');
+                    immediateEvents.push(savedEvent);
+                    localStorage.setItem(IMMEDIATE_STORAGE, JSON.stringify(immediateEvents));
+                } catch (error) {
+                    console.error('Помилка негайного збереження:', error);
+                }
+            }
+
+            function saveBatchToStorage(batchData) {
+                try {
+                    const batchTime = new Date().toISOString();
+                    
+                    const batchEvents = batchData.map(event => ({
+                        ...event,
+                        time_local: event.time,
+                        time_batch_server: batchTime
+                    }));
+                    
+                    localStorage.setItem(BATCH_STORAGE, JSON.stringify(batchEvents));
+                } catch (error) {
+                    console.error('Помилка пакетного збереження:', error);
+                }
+            }
+
+            // ==================== ВІДОБРАЖЕННЯ РЕЗУЛЬТАТІВ ====================
+
+            function displayResults() {
+                try {
+                    const immediate = JSON.parse(localStorage.getItem(IMMEDIATE_STORAGE) || '[]');
+                    const batch = JSON.parse(localStorage.getItem(BATCH_STORAGE) || '[]');
+                    
+                    if (factsArea) {
+                        factsArea.parentElement.querySelector('.facts-list').style.display = 'none';
+                    }
+                    
+                    displayResultsTable(immediate, batch);
+                } catch (error) {
+                    console.error('Помилка отримання результатів:', error);
+                    resultsContainer.innerHTML = '<p style="color: red; font-size: 12px;">Не вдалося завантажити результати.</p>';
+                }
+            }
+
+            function displayResultsTable(immediate, batch) {
+                if (immediate.length === 0 && batch.length === 0) {
+                    resultsContainer.innerHTML = '<p style="font-size: 12px; color: #666;">Немає збережених подій.</p>';
+                    return;
+                }
+
+                let html = '<h3 class="section-title">📊 Збережені події</h3>';
+                html += '<table class="results-table">';
+                html += '<thead><tr>';
+                html += '<th>Негайне збереження (localStorage)</th>';
+                html += '<th>Пакетне збереження (localStorage)</th>';
+                html += '</tr></thead><tbody>';
+
+                const maxRows = Math.max(immediate.length, batch.length);
+
+                for (let i = 0; i < Math.min(maxRows, 20); i++) {
+                    html += '<tr>';
+                    
+                    // Негайне збереження
+                    if (i < immediate.length) {
+                        const evt = immediate[i];
+                        const time = evt.time_server ? new Date(evt.time_server).toLocaleTimeString('uk-UA') : '-';
+                        html += `<td>[${evt.id}] ${time}<br><small>${evt.message}</small></td>`;
+                    } else {
+                        html += '<td></td>';
+                    }
+                    
+                    // Пакетне збереження
+                    if (i < batch.length) {
+                        const evt = batch[i];
+                        const localTime = evt.time_local ? new Date(evt.time_local).toLocaleTimeString('uk-UA') : '-';
+                        const serverTime = evt.time_batch_server ? new Date(evt.time_batch_server).toLocaleTimeString('uk-UA') : '-';
+                        html += `<td>[${evt.id}] Local: ${localTime}<br>Server: ${serverTime}<br><small>${evt.message}</small></td>`;
+                    } else {
+                        html += '<td></td>';
+                    }
+                    
+                    html += '</tr>';
+                }
+
+                if (maxRows > 20) {
+                    html += `<tr><td colspan="2" style="text-align: center; font-style: italic; color: #666;">... та ще ${maxRows - 20} подій</td></tr>`;
+                }
+
+                html += '</tbody></table>';
+                
+                // Додаємо аналіз
+                html += '<div style="margin-top: 10px; font-size: 11px; color: #333;">';
+                html += '<strong>Аналіз:</strong><br>';
+                html += `Загальна кількість подій: ${maxRows}<br>`;
+                html += `Негайних записів: ${immediate.length}<br>`;
+                html += `Пакетних записів: ${batch.length}<br>`;
+                html += '<em>Дані збережені в localStorage браузера</em>';
+                html += '</div>';
+                
+                resultsContainer.innerHTML = html;
+            }
+        });
+    </script>
+</body>
+</html>
